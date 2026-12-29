@@ -9,7 +9,7 @@ import (
 
 	jwt "github.com/golang-jwt/jwt/v4"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 func newTokenWithClaims(sub, iss, aud, nonce, name string, claims map[string]interface{}) (string, error) {
@@ -53,7 +53,7 @@ func newToken(sub, iss, aud, nonce, name string) (string, error) {
 }
 
 // Authorize provides id_token and access_token to anyone who asks
-func Authorize(c echo.Context) error {
+func Authorize(c *echo.Context) error {
 	redirectURI := c.QueryParam("redirect_uri")
 	if redirectURI == "" {
 		redirectURI = "/"

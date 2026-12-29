@@ -6,14 +6,14 @@ import (
 
 	"github.com/equinor/no-factor-auth/oidc"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // StdOidcConfigURI is the standard andpoint for oidc config
 const StdOidcConfigURI = "/.well-known/openid-configuration"
 
 // OidcConfig returns config for host
-func OidcConfig(c echo.Context) error {
+func OidcConfig(c *echo.Context) error {
 
 	// baseUrl := c
 

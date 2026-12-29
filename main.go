@@ -10,8 +10,8 @@ import (
 	"github.com/equinor/no-factor-auth/controllers"
 
 	"github.com/joho/godotenv"
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 )
 
 var (
@@ -49,10 +49,10 @@ func main() {
 
 	e := echo.New()
 
-	e.Use(middleware.Logger())
+	e.Use(middleware.RequestLogger())
 	e.Use(middleware.Recover())
 
 	setup(e)
 
-	e.Logger.Fatal(e.Start("0.0.0.0:8089"))
+	log.Fatal(e.Start("0.0.0.0:8089"))
 }
