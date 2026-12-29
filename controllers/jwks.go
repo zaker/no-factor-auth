@@ -7,7 +7,7 @@ import (
 
 	"github.com/equinor/no-factor-auth/config"
 	"github.com/equinor/no-factor-auth/oidc"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 func rsaKeyset() (*oidc.JWKS, error) {
@@ -47,7 +47,7 @@ func hmacKeyset() (*oidc.JWKS, error) {
 }
 
 // Jwks provides oidc keyset
-func Jwks(c echo.Context) error {
+func Jwks(c *echo.Context) error {
 
 	jwks, err := rsaKeyset()
 	if err != nil {

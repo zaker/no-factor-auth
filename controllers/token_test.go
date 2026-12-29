@@ -1,15 +1,16 @@
 package controllers
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"reflect"
 	"sort"
 	"testing"
 
-	"github.com/equinor/no-factor-auth/tests"
-	"github.com/golang/mock/gomock"
-
+	"github.com/labstack/echo/v5"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -57,44 +58,25 @@ func extractArrayElement(result map[string]interface{}) []string {
 }
 
 func TestToken(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
-
-	ctx := tests.NewMockContext(ctrl)
-	ctx.EXPECT().
-		QueryParam("redirect_uri").
-		Return("http://example.com")
-	ctx.EXPECT().
-		QueryParam("client_id").
-		Return("1234")
-	ctx.EXPECT().
-		QueryParam("grant_type").
-		Return("client_credential")
-
-	ctx.EXPECT().
-		QueryParam("code").
-		Return("code")
-
-	ctx.EXPECT().
-		QueryParam("client_secret").
-		Return("secret")
-
-	ctx.EXPECT().
-		QueryParam("extra_claims").
-		Return("")
-
-	ctx.EXPECT().
-		Request().
-		Return(&http.Request{Host: "http://localhost"})
-
-	ctx.EXPECT().
-		JSON(http.StatusOK, gomock.Any()).
-		Return(nil)
-
 	t.Run("On correct query params the token should be received in a json struct", func(t *testing.T) {
-		if err := Token(ctx); err != nil {
-			t.Errorf("Token() error = %v", err)
+		params := url.Values{
+			"redirect_uri":  {"http://example.com"},
+			"client_id":     {"1234"},
+			"grant_type":    {"client_credential"},
+			"code":          {"code"},
+			"client_secret": {"secret"},
+		}
+		req := httptest.NewRequest(http.MethodGet, "http://localhost/?"+params.Encode(), nil)
+		rec := httptest.NewRecorder()
+		if !assert.NoError(t, Token(echo.New().NewContext(req, rec))) {
+			return
+		}
+		assert.Equal(t, http.StatusOK, rec.Code)
+		var response TokenOKResponse
+		if assert.NoError(t, json.Unmarshal(rec.Body.Bytes(), &response)) {
+			assert.NotEmpty(t, response.AccessToken)
+			assert.Equal(t, response.AccessToken, response.IDToken)
+			assert.Equal(t, "Bearer", response.TokenType)
 		}
 	})
-
 }

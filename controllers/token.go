@@ -3,8 +3,9 @@ package controllers
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/labstack/echo/v4"
 	"net/http"
+
+	"github.com/labstack/echo/v5"
 )
 
 // TokenOKResponse ok type
@@ -30,7 +31,7 @@ type TokenErrorResponse struct {
 }
 
 // Token provides id_token and access_token to anyone who asks
-func Token(c echo.Context) error {
+func Token(c *echo.Context) error {
 	redirectURI := c.QueryParam("redirect_uri")
 	if redirectURI == "" {
 		return c.JSON(http.StatusBadRequest, TokenErrorResponse{Error: "No redirect_uri"})

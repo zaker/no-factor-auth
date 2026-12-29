@@ -11,7 +11,7 @@ import (
 
 	"github.com/equinor/no-factor-auth/config"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"github.com/stretchr/testify/assert"
 )
 
